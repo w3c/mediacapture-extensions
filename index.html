@@ -336,9 +336,9 @@ chosenCamera.onclick = async () => {
 
 function setCameraTrack(track) {
   cameraTrack = track;
-  const {deviceId, label} = track.getSettings();
+  const {deviceId} = track.getSettings();
   localStorage.cameraId = deviceId;
-  chosenCamera.innerText = `Camera: ${label}`;
+  chosenCamera.innerText = `Camera: ${track.label}`;
   chosenCamera.disabled = false;
 }
 &lt;/script&gt;
@@ -1459,7 +1459,7 @@ partial dictionary MediaTrackSettings {
       <h3>Examples</h3>
       <pre class="example">
 &lt;video&gt;&lt;/video&gt;
-&lt;script&gt;
+&lt;script type="module"&gt;
 // Open camera.
 const stream = await navigator.mediaDevices.getUserMedia({video: true});
 const [videoTrack] = stream.getVideoTracks();
@@ -1521,7 +1521,7 @@ partial dictionary MediaTrackSettings {
       <h3>Examples</h3>
       <pre class="example">
 &lt;video&gt;&lt;/video&gt;
-&lt;script&gt;
+&lt;script type="module"&gt;
 // Open camera.
 const stream = await navigator.mediaDevices.getUserMedia({video: true});
 const [videoTrack] = stream.getVideoTracks();
@@ -1976,13 +1976,13 @@ if (videoTrack.getSettings().humanFaceDetectionMode != 'bounding-box') {
 const videoElement = document.querySelector('video');
 const videoWorker = new Worker('video-worker.js');
 videoWorker.postMessage({track: videoTrack}, [videoTrack]);
-const {data} = await new Promise(r => videoWorker.onmessage);
+const {data} = await new Promise(r => videoWorker.onmessage = r);
 videoElement.srcObject = new MediaStream([data.videoTrack]);
 
 // video-worker.js:
 self.onmessage = async ({data: {track}}) => {
   const generator = new VideoTrackGenerator();
-  parent.postMessage({videoTrack: generator.track}, [generator.track]);
+  self.postMessage({videoTrack: generator.track}, [generator.track]);
   const {readable} = new MediaStreamTrackProcessor({track});
   const transformer = new TransformStream({
     async transform(frame, controller) {
